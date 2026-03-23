@@ -1,0 +1,30 @@
+[Unit]
+Description=Marqo Ecommerce Embedding Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# NOTE: install.sh generates a service file with the correct user/paths.
+# This file is a template — edit install.sh if you need to change paths.
+User=cinsa
+WorkingDirectory=/opt/embedding-server
+ExecStart=/opt/embedding-server/venv/bin/python /opt/embedding-server/server.py
+Restart=always
+RestartSec=5
+
+Environment="CUDA_VISIBLE_DEVICES=0"
+Environment="TORCH_COMPILE=1"
+
+# GPU readiness check
+ExecStartPre=/bin/bash -c 'nvidia-smi > /dev/null 2>&1'
+
+# Resource limits
+LimitNOFILE=65536
+LimitMEMLOCK=infinity
+
+# OOM handling — prefer killing this over system services
+OOMScoreAdjust=200
+
+[Install]
+WantedBy=multi-user.target
